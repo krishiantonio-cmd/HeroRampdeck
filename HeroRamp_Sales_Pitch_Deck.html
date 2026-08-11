@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HeroRamp · Hire people who show up. And stay.</title>
+<style>
+  :root{
+    --bg:#04120f;
+    --bg2:#07201d;
+    --panel:rgba(255,255,255,.05);
+    --panel2:rgba(255,255,255,.028);
+    --line:rgba(255,255,255,.12);
+    --line2:rgba(255,255,255,.07);
+    --ink:#f2fbf7;
+    --mute:#93b3ab;
+    --mute2:#6b8b84;
+    --green:#43D9A3;   /* primary */
+    --blue:#5AB6F0;    /* secondary */
+    --amber:#F2B75E;   /* attention */
+    --loss:#D97D86;    /* leakage */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;overflow:hidden}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .slide{
+    position:absolute;
+    width:min(100vw, calc(100vh * 16 / 9));
+    height:min(100vh, calc(100vw * 9 / 16));
+    padding:4.6vmin 5.6vmin 3.4vmin;
+    display:none;flex-direction:column;
+    background:
+      radial-gradient(115% 85% at 90% 5%, rgba(67,217,163,.11), transparent 58%),
+      radial-gradient(85% 80% at 2% 100%, rgba(90,182,240,.09), transparent 60%),
+      linear-gradient(158deg,var(--bg) 0%, var(--bg2) 100%);
+    container-type:size;
+  }
+  .slide.on{display:flex}
+  .slide.hero{background:
+      radial-gradient(110% 95% at 78% 18%, rgba(67,217,163,.20), transparent 60%),
+      linear-gradient(158deg,#031310 0%, #08262 100%),
+      linear-gradient(158deg,#031310 0%, #082622 100%)}
+
+  h1{font-size:7.2cqh;line-height:1.04;font-weight:800;letter-spacing:-.025em}
+  h2{font-size:5.6cqh;line-height:1.08;font-weight:800;letter-spacing:-.02em}
+  h2 .thin{font-weight:400;color:var(--mute)}
+  .kicker{font-size:1.95cqh;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--green);margin-bottom:1.9cqh;display:flex;align-items:center;gap:1.1cqh}
+  .kicker::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+  .deck{font-size:2.75cqh;line-height:1.5;color:var(--mute);margin-top:1.6cqh;max-width:88%}
+  .deck b{color:#fff;font-weight:650}
+  .body{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0;padding:2.2cqh 0}
+  .rule{width:11cqh;height:.55cqh;background:linear-gradient(90deg,var(--green),var(--blue));border-radius:99px}
+  .g{color:var(--green)} .bl{color:var(--blue)} .am{color:var(--amber)} .ls{color:var(--loss)}
+
+  .grid{display:grid;gap:1.9cqh}
+  .g2{grid-template-columns:1fr 1fr}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:1.4cqh;padding:2.5cqh;
+    display:flex;flex-direction:column;gap:1cqh;min-width:0}
+  .card.q{background:var(--panel2)}
+  .card h3{font-size:2.5cqh;font-weight:700;line-height:1.22;letter-spacing:-.008em}
+  .card p{font-size:2.05cqh;line-height:1.5;color:var(--mute)}
+  .card p b{color:#e6fff6;font-weight:600}
+  .tagline{font-size:1.7cqh;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute2)}
+  .bdg{border-color:rgba(67,217,163,.42)} .bdb{border-color:rgba(90,182,240,.42)}
+  .bda{border-color:rgba(242,183,94,.42)} .bdl{border-color:rgba(217,125,134,.42)}
+  .tg{background:linear-gradient(150deg,rgba(67,217,163,.14),rgba(67,217,163,.03))}
+  .tb{background:linear-gradient(150deg,rgba(90,182,240,.13),rgba(90,182,240,.03))}
+  .ta{background:linear-gradient(150deg,rgba(242,183,94,.13),rgba(242,183,94,.03))}
+  .tl{background:linear-gradient(150deg,rgba(217,125,134,.13),rgba(217,125,134,.03))}
+
+  .step{display:flex;flex-direction:column;gap:1cqh}
+  .stepnum{width:4.6cqh;height:4.6cqh;border-radius:50%;display:grid;place-items:center;
+    font-size:2.1cqh;font-weight:800;background:var(--green);color:#04120f;flex:none}
+  .stepnum.b{background:var(--blue)} .stepnum.a{background:var(--amber)}
+
+  table{width:100%;border-collapse:collapse;font-size:2.1cqh}
+  th{text-align:left;font-size:1.68cqh;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--mute2);padding:0 1.5cqh 1.2cqh;border-bottom:1px solid var(--line)}
+  td{padding:1.5cqh;border-bottom:1px solid var(--line2);color:var(--mute);vertical-align:top;line-height:1.4}
+  td.k{color:#fff;font-weight:600;width:24%}
+  tr:last-child td{border-bottom:none}
+
+  ul.ticks{list-style:none;display:flex;flex-direction:column;gap:1.45cqh}
+  ul.ticks li{font-size:2.3cqh;line-height:1.45;color:var(--mute);padding-left:3.5cqh;position:relative}
+  ul.ticks li::before{content:"";position:absolute;left:0;top:.6em;width:1.2cqh;height:1.2cqh;
+    border-radius:50%;background:var(--green);box-shadow:0 0 0 .45cqh rgba(67,217,163,.15)}
+  ul.ticks li b{color:#fff;font-weight:650}
+  ul.ticks.sm li{font-size:2.02cqh}
+  ul.ticks.bl li::before{background:var(--blue);box-shadow:0 0 0 .45cqh rgba(90,182,240,.15)}
+  ul.ticks.am li::before{background:var(--amber);box-shadow:0 0 0 .45cqh rgba(242,183,94,.15)}
+
+  /* funnel: single-series magnitude, every bar direct-labelled */
+  .funnel{display:flex;flex-direction:column;gap:1.5cqh;width:100%}
+  .frow{display:grid;grid-template-columns:25cqh 1fr;align-items:center;gap:2cqh}
+  .flabel{font-size:2.15cqh;color:#e6fff6;font-weight:600;text-align:right;line-height:1.2}
+  .ftrack{display:flex;align-items:center;gap:1.4cqh}
+  .fbar{height:4.2cqh;border-radius:.7cqh;display:flex;align-items:center;padding:0 1.6cqh;
+    font-size:2.05cqh;font-weight:800;color:#04120f;box-shadow:0 0 0 2px var(--bg2)}
+  .fdrop{font-size:1.95cqh;color:var(--loss);font-weight:700;white-space:nowrap}
+  .fnote{font-size:1.8cqh;color:var(--mute2);margin-top:2.2cqh;font-style:italic}
+
+  .bigstat{font-size:8.5cqh;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .statlabel{font-size:2.1cqh;color:var(--mute);margin-top:.8cqh;line-height:1.35}
+
+  .foot{display:flex;justify-content:space-between;align-items:center;font-size:1.7cqh;
+    color:rgba(147,179,171,.55);padding-top:2.2cqh;border-top:1px solid rgba(255,255,255,.06);letter-spacing:.04em}
+  .stamp{font-size:1.65cqh;color:var(--mute2);font-style:italic;margin-top:1.8cqh}
+  .logo{display:flex;align-items:center;gap:1.2cqh;font-size:2.6cqh;font-weight:800;letter-spacing:-.02em}
+  .logomark{width:3.4cqh;height:3.4cqh;border-radius:.8cqh;
+    background:linear-gradient(140deg,var(--green),var(--blue));display:grid;place-items:center;
+    color:#04120f;font-size:2.1cqh;font-weight:900}
+
+  #bar{position:fixed;left:0;top:0;height:2px;background:linear-gradient(90deg,var(--green),var(--blue));z-index:20;transition:width .28s ease}
+  #count{position:fixed;right:2vmin;bottom:1.6vmin;z-index:20;font-size:1.45vmin;
+    color:rgba(147,179,171,.5);letter-spacing:.14em;font-variant-numeric:tabular-nums}
+  #hint{position:fixed;left:2vmin;bottom:1.6vmin;z-index:20;font-size:1.35vmin;
+    color:rgba(147,179,171,.32);letter-spacing:.08em;transition:opacity .6s ease}
+  @media print{body{overflow:visible}#stage{position:static}
+    .slide{display:flex!important;position:relative;page-break-after:always;width:100%;height:100vh}
+    #bar,#count,#hint{display:none}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide hero on">
+  <div class="logo"><span class="logomark">H</span> HeroRamp</div>
+  <div class="body">
+    <h1>Hire people who<br>show up. <span class="g">And stay.</span></h1>
+    <div class="rule" style="margin-top:3cqh"></div>
+    <p class="deck" style="max-width:62%">
+      Readiness verified before you spend a peso on recruiting.
+      Outcomes tracked all the way to day 90.
+    </p>
+  </div>
+  <div class="foot"><span>Human + AI Workforce Platform</span><span>heroramp.ai</span></div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Your world</div>
+  <h2>You don't have a sourcing problem.</h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card"><div class="tagline">Applications</div><h3>You get plenty</h3><p>Volume has never been the constraint. Every posting fills up.</p></div>
+      <div class="card"><div class="tagline">Screening</div><h3>You screen hard</h3><p>Your team invests real hours filtering, testing and interviewing.</p></div>
+      <div class="card bda ta"><div class="tagline am">And yet</div><h3>Seats still go unfilled</h3><p>Offers get accepted. Day one arrives. The chair is empty. Or it's full for six weeks and then it isn't.</p></div>
+    </div>
+    <p class="deck" style="margin-top:3.6cqh;max-width:92%">
+      The expensive part of hiring isn't finding people. <b>It's finding out, too late, that the person wasn't ready.</b>
+    </p>
+  </div>
+  <div class="foot"><span>The problem</span><span>02</span></div>
+</section>
+
+<!-- 3 FUNNEL -->
+<section class="slide">
+  <div class="kicker">Where the money goes</div>
+  <h2>The leak is after the offer.</h2>
+  <div class="body">
+    <div class="funnel">
+      <div class="frow">
+        <div class="flabel">Offers accepted</div>
+        <div class="ftrack"><div class="fbar" style="width:82%;background:var(--green)">200</div></div>
+      </div>
+      <div class="frow">
+        <div class="flabel">Showed up on day one</div>
+        <div class="ftrack"><div class="fbar" style="width:66%;background:var(--green);opacity:.86">161</div><span class="fdrop">39 never arrived</span></div>
+      </div>
+      <div class="frow">
+        <div class="flabel">Completed training</div>
+        <div class="ftrack"><div class="fbar" style="width:53%;background:var(--green);opacity:.72">129</div><span class="fdrop">32 dropped in training</span></div>
+      </div>
+      <div class="frow">
+        <div class="flabel">Still there at day 90</div>
+        <div class="ftrack"><div class="fbar" style="width:39%;background:var(--green);opacity:.58">95</div><span class="fdrop">34 left early</span></div>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3cqh;max-width:92%">
+      You paid full recruitment and training cost on <b class="ls">all 200</b>. You have <b>95</b> productive people.
+    </p>
+    <p class="fnote">Illustrative shape only. Week one of a pilot, we replace every number here with yours.</p>
+  </div>
+  <div class="foot"><span>The leak</span><span>03</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">What it costs you</div>
+  <h2>Put your own numbers in.</h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bda ta">
+        <div class="tagline am">The equation</div>
+        <p style="font-size:2.3cqh">Hires per month <b>×</b> failure rate <b>×</b> fully loaded cost per failed hire <b>=</b> what you lose every year.</p>
+      </div>
+      <div class="card">
+        <div class="tagline">What "fully loaded" includes</div>
+        <ul class="ticks sm am" style="margin-top:.4cqh">
+          <li>Sourcing and screening spend</li>
+          <li>Assessment and interview hours</li>
+          <li>Paid training days that produced nothing</li>
+          <li>Trainer and supervisor time</li>
+          <li>Full replacement cost, from the top</li>
+        </ul>
+      </div>
+      <div class="card bdl tl">
+        <div class="tagline ls">And the one nobody costs</div>
+        <p style="font-size:2.3cqh"><b>The seat you promised your client.</b></p>
+        <p style="font-size:2.15cqh">Missed ramp commitments, SLA exposure, and a renewal conversation that starts on the back foot.</p>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.4cqh;max-width:92%">
+      Most operations leaders we speak to have never totalled this. <b>The number is usually larger than the recruitment budget itself.</b>
+    </p>
+  </div>
+  <div class="foot"><span>The cost</span><span>04</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Why it keeps happening</div>
+  <h2>You find out if someone is ready<br><span class="thin">only after you've paid to find out.</span></h2>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card q">
+        <div class="tagline">How hiring works today</div>
+        <p style="font-size:2.3cqh">Post. Collect applications. Screen. Interview. Assess. Offer. Onboard. Train.</p>
+        <p style="font-size:2.3cqh"><b class="ls">Every one of those steps costs money, and readiness is only truly revealed at the end of them.</b></p>
+        <p style="font-size:2.15cqh">A resume tells you where someone has been. It doesn't tell you whether they'll show up on a Monday, or still be there in three months.</p>
+      </div>
+      <div class="card bdg tg">
+        <div class="tagline g">What if it ran the other way</div>
+        <p style="font-size:2.3cqh"><b>Readiness established before you spend anything.</b></p>
+        <p style="font-size:2.15cqh">Candidates assessed, validated and prepared upstream. You see reliability and communication signals against your actual role before you commit a single recruiter hour.</p>
+        <p style="font-size:2.15cqh">You stop buying applications. <b class="g">You start buying readiness.</b></p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>The root cause</span><span>05</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide hero">
+  <div class="logo"><span class="logomark">H</span> HeroRamp</div>
+  <div class="body">
+    <h2 style="font-size:6cqh">A protected workforce marketplace<br>with <span class="g">outcome intelligence</span>.</h2>
+    <div class="grid g3" style="margin-top:4.2cqh">
+      <div class="card bdg tg"><div class="tagline g">Before you hire</div><p style="font-size:2.2cqh">Candidates arrive already assessed, validated and readiness-scored against your role.</p></div>
+      <div class="card bdb tb"><div class="tagline bl">While you hire</div><p style="font-size:2.2cqh">Show-up likelihood, training readiness and early-attrition risk, visible before you commit.</p></div>
+      <div class="card bda ta"><div class="tagline am">After you hire</div><p style="font-size:2.2cqh">Outcomes tracked to day 90 and fed back, so every cohort is matched better than the last.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>What HeroRamp is</span><span>06</span></div>
+</section>
+
+<!-- 7 HOW IT WORKS -->
+<section class="slide">
+  <div class="kicker">How it works</div>
+  <h2>Five steps.</h2>
+  <div class="body">
+    <div class="grid g5">
+      <div class="card step">
+        <span class="stepnum">1</span>
+        <h3 style="font-size:2.35cqh">Talent enters</h3>
+        <p style="font-size:1.95cqh">From schools, our education platform, and your existing agency partners. Consent-first, always.</p>
+      </div>
+      <div class="card step">
+        <span class="stepnum">2</span>
+        <h3 style="font-size:2.35cqh">Readiness verified</h3>
+        <p style="font-size:1.95cqh">Role-specific assessment produces signals across communication, reliability and experience.</p>
+      </div>
+      <div class="card step">
+        <span class="stepnum b">3</span>
+        <h3 style="font-size:2.35cqh">You search, masked</h3>
+        <p style="font-size:1.95cqh">You see readiness and fit scores against your role. Not resumes, and not identities.</p>
+      </div>
+      <div class="card step">
+        <span class="stepnum b">4</span>
+        <h3 style="font-size:2.35cqh">Governed matching</h3>
+        <p style="font-size:1.95cqh">Shortlist, approve, match. Identity is revealed with consent, at the right stage.</p>
+      </div>
+      <div class="card step">
+        <span class="stepnum a">5</span>
+        <h3 style="font-size:2.35cqh">Outcomes tracked</h3>
+        <p style="font-size:1.95cqh">Show-up, training, ramp and 90-day retention flow back into the model.</p>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.6cqh;max-width:94%">
+      You are not buying a database of candidates. <b>You are buying a shortlist that has already been filtered by whether people like this actually work out.</b>
+    </p>
+  </div>
+  <div class="foot"><span>Mechanics</span><span>07</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">The part that compounds</div>
+  <h2>Everyone else stops at the offer.</h2>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card q">
+        <div class="tagline">What the rest of your stack knows</div>
+        <ul class="ticks sm am" style="margin-top:.4cqh">
+          <li>The job board knows someone <b>applied</b></li>
+          <li>Your ATS knows someone was <b>hired</b></li>
+          <li>The assessment vendor knows someone <b>scored well</b></li>
+          <li>Your agency knows someone was <b>placed</b></li>
+        </ul>
+        <p style="font-size:2.2cqh;margin-top:.6cqh"><b class="ls">None of them ever learns whether it worked.</b></p>
+      </div>
+      <div class="card bdg tg">
+        <div class="tagline g">What HeroRamp knows</div>
+        <p style="font-size:2.3cqh">Which readiness signals actually predicted a person showing up, finishing training, and staying past 90 days. <b>In your business, for your roles, on your sites.</b></p>
+        <p style="font-size:2.3cqh"><b class="g">Every cohort you hire makes the next shortlist better.</b> That is not a feature anyone can copy quickly. It only comes from sitting across the whole journey.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Why it gets better</span><span>08</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Where we fit</div>
+  <h2>We're not replacing your stack.</h2>
+  <div class="body">
+    <table>
+      <tr><th>You already have</th><th>It does</th><th>What we add</th></tr>
+      <tr><td class="k">Job boards</td><td>Bring you applicants</td><td class="g">We tell you which ones are ready</td></tr>
+      <tr><td class="k">Your ATS</td><td>Manages the process</td><td class="g">We feed it a pre-qualified shortlist</td></tr>
+      <tr><td class="k">Assessment tools</td><td>Score a candidate once</td><td class="g">We connect that score to what actually happened at day 90</td></tr>
+      <tr><td class="k">Staffing agencies</td><td>Source and place</td><td class="g">They keep working. We give them a protected channel and you a consistent readiness standard across all of them</td></tr>
+      <tr><td class="k">Your HRIS</td><td>Manages people after hire</td><td class="g">We close the loop between who you hired and who stayed</td></tr>
+    </table>
+    <p class="stamp">Nothing here asks you to rip anything out. It asks you to stop hiring blind at the one point where it costs you most.</p>
+  </div>
+  <div class="foot"><span>Positioning</span><span>09</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">A question we get early</div>
+  <h2>"What about our agencies?"</h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bdb tb">
+        <div class="tagline bl">They stay</div>
+        <p style="font-size:2.2cqh">Your agency partners come onto the platform as supply partners. They keep their candidates, their relationships and their commercials.</p>
+      </div>
+      <div class="card bdg tg">
+        <div class="tagline g">They're protected</div>
+        <p style="font-size:2.2cqh">Masked discovery means an agency can present talent without exposing identity or fearing you'll go direct. That's why they'll actually participate.</p>
+      </div>
+      <div class="card bda ta">
+        <div class="tagline am">You get consistency</div>
+        <p style="font-size:2.2cqh">One readiness standard applied across every agency you use, so you can finally compare them on outcomes rather than on invoices.</p>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.6cqh;max-width:92%">
+      Most workforce platforms ask you to choose between your agencies and the technology.
+      <b>This one makes your agencies measurable.</b>
+    </p>
+  </div>
+  <div class="foot"><span>Objection</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">How we'd start</div>
+  <h2>One campaign. <span class="thin">Eight weeks. Fixed fee.</span></h2>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card bdg tg"><div class="tagline g">Week 1</div><h3 style="font-size:2.3cqh">Baseline</h3><p style="font-size:2cqh">We capture your current show-up, training completion and 90-day retention. Honestly, before we touch anything.</p></div>
+      <div class="card bdb tb"><div class="tagline bl">Weeks 2 to 3</div><h3 style="font-size:2.3cqh">Calibrate</h3><p style="font-size:2cqh">We tune readiness criteria to your actual role, your site and your shift patterns.</p></div>
+      <div class="card bdb tb"><div class="tagline bl">Weeks 4 to 6</div><h3 style="font-size:2.3cqh">Run</h3><p style="font-size:2cqh">You hire one live cohort through HeroRamp alongside your normal channels.</p></div>
+      <div class="card bda ta"><div class="tagline am">Weeks 7 to 8</div><h3 style="font-size:2.3cqh">Compare</h3><p style="font-size:2cqh">Same roles, same period, side by side. The number either moves or it doesn't.</p></div>
+    </div>
+    <p class="deck" style="margin-top:3.4cqh;max-width:92%">
+      We run it against a control group from your existing channels. <b>If it doesn't beat your baseline, you've lost eight weeks and a fixed fee, and you keep the baseline data.</b>
+    </p>
+  </div>
+  <div class="foot"><span>The pilot</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">What we measure</div>
+  <h2>Four numbers. <span class="thin">Agreed before we start.</span></h2>
+  <div class="body">
+    <div class="grid g4">
+      <div class="card bdg tg" style="align-items:flex-start">
+        <div class="bigstat g">01</div>
+        <div class="statlabel"><b style="color:#fff">Day-one show-up rate</b><br>Of everyone who accepted, how many walked in.</div>
+      </div>
+      <div class="card bdg tg" style="align-items:flex-start">
+        <div class="bigstat g">02</div>
+        <div class="statlabel"><b style="color:#fff">Training completion</b><br>How many finished, and how many trainer hours weren't wasted.</div>
+      </div>
+      <div class="card bdb tb" style="align-items:flex-start">
+        <div class="bigstat bl">03</div>
+        <div class="statlabel"><b style="color:#fff">Day-90 retention</b><br>The one your client actually feels.</div>
+      </div>
+      <div class="card bda ta" style="align-items:flex-start">
+        <div class="bigstat am">04</div>
+        <div class="statlabel"><b style="color:#fff">Cost per productive hire</b><br>Not cost per hire. Cost per person still producing at day 90.</div>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.4cqh;max-width:92%">
+      That last one is the number we'd ask you to judge us on. <b>It's the only one that reflects what you actually bought.</b>
+    </p>
+  </div>
+  <div class="foot"><span>Success criteria</span><span>12</span></div>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="kicker">Commercials</div>
+  <h2>You pay for outcomes, <span class="thin">not access.</span></h2>
+  <div class="body">
+    <div class="grid g3">
+      <div class="card bdg tg">
+        <div class="tagline g">Pilot</div>
+        <h3>Fixed fee, one campaign</h3>
+        <p>Scoped, time-boxed and agreed upfront. No platform licence, no minimum commitment, no integration project.</p>
+      </div>
+      <div class="card bdb tb">
+        <div class="tagline bl">Ongoing</div>
+        <h3>Per successful hire</h3>
+        <p>You pay when someone is hired and the agreed milestone is met. We define that milestone together before anything starts.</p>
+      </div>
+      <div class="card q">
+        <div class="tagline">Later, if it's useful</div>
+        <h3>Per seat, per month</h3>
+        <p>Once volume justifies it, a subscription usually works out cheaper for you than transactional pricing.</p>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.4cqh;max-width:92%">
+      Compare it to one number: <b>what a failed hire costs you today, multiplied by how many you have.</b>
+    </p>
+  </div>
+  <div class="foot"><span>Pricing model</span><span>13</span></div>
+</section>
+
+<!-- 14 -->
+<section class="slide">
+  <div class="kicker">What comes next</div>
+  <h2>Then the harder question.</h2>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card q">
+        <p style="font-size:2.5cqh;line-height:1.45">Once you can see readiness and outcomes clearly, a different question opens up:</p>
+        <p style="font-size:3cqh;line-height:1.35;color:#fff;font-weight:650">For this role, should we hire, develop, automate, or augment?</p>
+      </div>
+      <div class="card bdg tg">
+        <div class="tagline g">AI workforce solutions</div>
+        <ul class="ticks sm" style="margin-top:.4cqh">
+          <li><b>Recruitment Assistant</b>, working alongside your TA team</li>
+          <li><b>Workforce Intelligence Advisor</b>, for planning and ramp forecasting</li>
+          <li><b>HR Policy Advisor</b>, answering your people's questions at volume</li>
+        </ul>
+        <p style="font-size:2.1cqh">Available when you want them. Never a condition of the hiring work.</p>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.2cqh;max-width:92%">
+      Human, AI, or both. <b>The point is that you get to decide with evidence rather than instinct.</b>
+    </p>
+  </div>
+  <div class="foot"><span>Expansion</span><span>14</span></div>
+</section>
+
+<!-- 15 -->
+<section class="slide">
+  <div class="kicker">Why now</div>
+  <h2>We're choosing three design partners.</h2>
+  <div class="body">
+    <div class="grid g2">
+      <div class="card bdg tg">
+        <div class="tagline g">What you get</div>
+        <ul class="ticks sm" style="margin-top:.4cqh">
+          <li>A <b>discounted fixed-fee pilot</b>, ahead of general pricing</li>
+          <li><b>Direct influence on the roadmap.</b> Your roles, your shifts, your sites shape what gets built</li>
+          <li><b>Preferential rates</b> when you move to ongoing volume</li>
+          <li>Your own baseline data, whatever the result</li>
+        </ul>
+      </div>
+      <div class="card bdb tb">
+        <div class="tagline bl">What we ask</div>
+        <ul class="ticks sm bl" style="margin-top:.4cqh">
+          <li>One live hiring campaign to run against</li>
+          <li>Your honest baseline numbers before we start</li>
+          <li>A named counterpart on your side</li>
+          <li>Permission to reference the result if it's good</li>
+        </ul>
+      </div>
+    </div>
+    <p class="deck" style="margin-top:3.2cqh;max-width:92%">
+      We're being straightforward about the stage we're at. <b>You're early, and you're getting the terms that go with it.</b>
+    </p>
+  </div>
+  <div class="foot"><span>The offer</span><span>15</span></div>
+</section>
+
+<!-- 16 -->
+<section class="slide hero">
+  <div class="logo"><span class="logomark">H</span> HeroRamp</div>
+  <div class="body">
+    <div class="rule" style="margin-bottom:3.2cqh"></div>
+    <h1 style="font-size:6.2cqh">How many of your last 200 hires<br><span class="g">are still with you?</span></h1>
+    <p class="deck" style="margin-top:3.4cqh;max-width:70%">
+      If you don't know the number precisely, that's the first thing worth fixing.
+      Give us one campaign and eight weeks, and you'll have it either way.
+    </p>
+    <div class="grid g3" style="margin-top:4cqh">
+      <div class="card q"><div class="tagline g">Step one</div><p style="font-size:2.05cqh">A 30-minute call to size your leak.</p></div>
+      <div class="card q"><div class="tagline bl">Step two</div><p style="font-size:2.05cqh">We scope one campaign together.</p></div>
+      <div class="card q"><div class="tagline am">Step three</div><p style="font-size:2.05cqh">Baseline in week one.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>heroramp.ai</span><span>Let's find your number</span></div>
+</section>
+
+</div>
+
+<div id="count">01 / 16</div>
+<div id="hint">← → or space · F for fullscreen</div>
+
+<script>
+(function(){
+  var slides=Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var i=0,bar=document.getElementById('bar'),count=document.getElementById('count'),hint=document.getElementById('hint');
+  function pad(n){return (n<10?'0':'')+n;}
+  function show(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach(function(s,k){s.classList.toggle('on',k===i);});
+    bar.style.width=((i+1)/slides.length*100)+'%';
+    count.textContent=pad(i+1)+' / '+pad(slides.length);
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '||e.key==='Enter'){e.preventDefault();show(i+1);}
+    else if(e.key==='ArrowLeft'||e.key==='PageUp'||e.key==='Backspace'){e.preventDefault();show(i-1);}
+    else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(slides.length-1);}
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();}
+      else{document.exitFullscreen&&document.exitFullscreen();}}
+  });
+  document.addEventListener('click',function(e){show(e.clientX<window.innerWidth*0.26?i-1:i+1);});
+  var x0=null;
+  document.addEventListener('touchstart',function(e){x0=e.changedTouches[0].clientX;},{passive:true});
+  document.addEventListener('touchend',function(e){
+    if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+    if(Math.abs(dx)>45)show(dx<0?i+1:i-1);x0=null;},{passive:true});
+  setTimeout(function(){hint.style.opacity=0;},5200);
+  show(0);
+})();
+</script>
+</body>
+</html>
